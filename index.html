@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Samen — gedeelde lijstjes</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#161D18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Samen">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;600&family=Work+Sans:wght@400;500;600&display=swap');
+
+  :root{
+    --paper:#EDF0EA; --card:#FFFFFF; --ink:#161D18; --muted:#6E786F;
+    --line:#CBD3C8; --tag:#FFD429; --done:#2F7D5B; --alert:#C4442E;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:'Work Sans',system-ui,sans-serif;
+    padding-bottom:calc(190px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing:antialiased;
+  }
+
+  header{
+    background:var(--ink);color:var(--paper);
+    padding:calc(16px + env(safe-area-inset-top)) 18px 15px;
+    position:sticky;top:0;z-index:20;
+  }
+  .merk{
+    font-family:'IBM Plex Mono',monospace;font-size:10px;
+    text-transform:uppercase;letter-spacing:.18em;color:#7D887E;margin:0 0 3px;
+  }
+  .kop{
+    font-family:'Anton',sans-serif;font-size:27px;letter-spacing:.01em;
+    text-transform:uppercase;line-height:1.05;margin:0;word-break:break-word;
+  }
+  .kop span{color:var(--tag);}
+  .codebalk{display:flex;align-items:center;gap:9px;margin-top:11px;flex-wrap:wrap;}
+  .code{
+    font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:14px;
+    background:var(--tag);color:var(--ink);padding:4px 9px;border-radius:3px;letter-spacing:.14em;
+  }
+  .soortchip{
+    font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;
+    letter-spacing:.09em;border:1px solid #3C463D;color:#A9B3A9;padding:4px 8px;border-radius:3px;
+  }
+  .ikben{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#A9B3A9;}
+  .ikben b{color:var(--paper);}
+  .knopje{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;
+    letter-spacing:.08em;background:transparent;border:1px solid #3C463D;color:#A9B3A9;
+    padding:4px 9px;border-radius:3px;cursor:pointer;
+  }
+  .knopje:hover{border-color:var(--tag);color:var(--tag);}
+
+  /* ---------- Setup ---------- */
+  #setup{padding:26px 18px;max-width:520px;margin:0 auto;}
+  .setup-kop{font-family:'Anton',sans-serif;font-size:21px;text-transform:uppercase;margin:0 0 6px;}
+  .setup-uitleg{color:var(--muted);font-size:14px;margin:0 0 22px;line-height:1.5;}
+  .veldlabel{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;
+    letter-spacing:.1em;color:var(--muted);display:block;margin-bottom:6px;margin-top:16px;
+  }
+  .veldlabel:first-of-type{margin-top:0;}
+  input[type=text],input[type=number],select{
+    font-family:'Work Sans',sans-serif;font-size:16px;width:100%;padding:12px;
+    border:1.5px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);
+  }
+  input:focus,select:focus{outline:2px solid var(--ink);outline-offset:1px;}
+
+  .soortkiezer{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .soortknop{
+    font-family:'Work Sans',sans-serif;font-size:13.5px;font-weight:500;
+    background:var(--card);border:1.5px solid var(--line);border-radius:4px;
+    padding:12px 10px;cursor:pointer;text-align:left;color:var(--ink);
+  }
+  .soortknop.aan{border-color:var(--ink);background:var(--tag);font-weight:600;}
+
+  .grote-knop{
+    font-family:'Anton',sans-serif;font-size:17px;text-transform:uppercase;letter-spacing:.04em;
+    background:var(--ink);color:var(--tag);border:none;border-radius:4px;
+    padding:14px 20px;width:100%;cursor:pointer;margin-top:18px;
+  }
+  .grote-knop.secundair{background:var(--tag);color:var(--ink);}
+  .scheiding{
+    display:flex;align-items:center;gap:12px;margin:28px 0 4px;color:var(--muted);
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;
+  }
+  .scheiding::before,.scheiding::after{content:'';flex:1;height:1px;background:var(--line);}
+
+  /* ---------- Lijst ---------- */
+  main{padding:16px 14px;max-width:620px;margin:0 auto;}
+  .statusregel{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;
+    letter-spacing:.09em;color:var(--muted);display:flex;justify-content:space-between;
+    align-items:center;margin-bottom:12px;
+  }
+  .live-punt{
+    display:inline-block;width:6px;height:6px;border-radius:50%;
+    background:var(--done);margin-right:5px;vertical-align:1px;
+  }
+  .live-punt.fout{background:var(--alert);}
+
+  .categorie-kop{
+    font-family:'Anton',sans-serif;font-size:12.5px;text-transform:uppercase;letter-spacing:.11em;
+    color:var(--muted);margin:20px 0 8px;padding-bottom:5px;border-bottom:2px solid var(--line);
+  }
+  .categorie-kop:first-child{margin-top:0;}
+
+  .item{
+    display:flex;align-items:stretch;background:var(--card);
+    border:1.5px solid var(--line);border-radius:5px;margin-bottom:8px;overflow:hidden;
+  }
+  .item.af{opacity:.6;}
+  .aantaltag{
+    background:var(--tag);font-family:'Anton',sans-serif;font-size:18px;
+    display:flex;align-items:center;justify-content:center;min-width:50px;padding:0 8px;
+    border-right:1.5px solid var(--line);flex-shrink:0;
+  }
+  .item.af .aantaltag{background:var(--done);color:#fff;}
+  .itemtekst{flex:1;padding:10px 12px;min-width:0;}
+  .itemnaam{
+    font-family:'Anton',sans-serif;font-size:16.5px;text-transform:uppercase;
+    line-height:1.15;word-break:break-word;
+  }
+  .item.af .itemnaam{text-decoration:line-through;}
+  .itemmeta{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);margin-top:3px;}
+  .itemmeta .af-door{color:var(--done);font-weight:600;}
+  .itemknoppen{display:flex;flex-direction:column;border-left:1.5px solid var(--line);}
+  .vinkknop,.wegknop{
+    background:var(--card);border:none;cursor:pointer;width:46px;flex:1;font-size:17px;
+    color:var(--muted);display:flex;align-items:center;justify-content:center;
+  }
+  .vinkknop:hover{background:var(--done);color:#fff;}
+  .wegknop{border-top:1.5px solid var(--line);font-size:14px;}
+  .wegknop:hover{background:var(--alert);color:#fff;}
+
+  .leeg{text-align:center;padding:42px 18px;color:var(--muted);}
+  .leeg-kop{font-family:'Anton',sans-serif;font-size:18px;text-transform:uppercase;color:var(--ink);margin-bottom:6px;}
+  .leeg-tekst{font-size:14px;line-height:1.55;}
+
+  /* ---------- Toevoegbalk ---------- */
+  #toevoegbalk{
+    position:fixed;bottom:0;left:0;right:0;background:var(--ink);
+    padding:12px 14px calc(16px + env(safe-area-inset-bottom));z-index:20;
+  }
+  .balk-binnen{max-width:620px;margin:0 auto;}
+  .rij1{display:flex;gap:8px;margin-bottom:8px;}
+  .rij2{display:flex;gap:8px;}
+  #nieuw-naam{flex:1;}
+  #nieuw-aantal{width:70px;text-align:center;font-family:'IBM Plex Mono',monospace;}
+  #nieuw-cat{flex:1;}
+  #toevoeg-knop{
+    font-family:'Anton',sans-serif;font-size:15px;text-transform:uppercase;letter-spacing:.04em;
+    background:var(--tag);color:var(--ink);border:none;border-radius:4px;
+    padding:0 20px;cursor:pointer;white-space:nowrap;
+  }
+  #toevoeg-knop:disabled{opacity:.45;cursor:not-allowed;}
+
+  .melding{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;padding:9px 12px;
+    border-radius:4px;margin-bottom:10px;line-height:1.5;
+  }
+  .melding.fout{background:#F7DDD8;color:var(--alert);border:1px solid var(--alert);}
+  .melding.info{background:var(--card);color:var(--muted);border:1px solid var(--line);}
+
+  @media (prefers-reduced-motion:no-preference){ .item{transition:opacity .18s ease;} }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="merk">Gedeelde lijstjes</p>
+  <h1 class="kop" id="lijstnaam">Samen<span>.</span></h1>
+  <div class="codebalk" id="codebalk" style="display:none;">
+    <span class="code" id="lijstcode">—</span>
+    <span class="soortchip" id="soortchip">—</span>
+    <button class="knopje" id="deel-knop">Deel link</button>
+    <span class="ikben">Jij: <b id="mijn-naam">—</b></span>
+  </div>
+</header>
+
+<div id="setup">
+  <div id="config-waarschuwing"></div>
+
+  <p class="setup-kop">Nieuw lijstje</p>
+  <p class="setup-uitleg">Je naam komt bij de dingen die jij toevoegt of afvinkt,
+     zodat de ander ziet wie wat deed.</p>
+
+  <label class="veldlabel" for="setup-naam">Jouw naam</label>
+  <input type="text" id="setup-naam" placeholder="Bijv. Luc" maxlength="20" autocomplete="off">
+
+  <label class="veldlabel" for="setup-lijstnaam">Naam van het lijstje</label>
+  <input type="text" id="setup-lijstnaam" placeholder="Bijv. Weekboodschappen" maxlength="40" autocomplete="off">
+
+  <label class="veldlabel">Wat voor lijstje is het?</label>
+  <div class="soortkiezer" id="soortkiezer"></div>
+
+  <button class="grote-knop" id="nieuwe-lijst-knop">Lijstje aanmaken</button>
+
+  <div class="scheiding">of doe mee met een bestaand lijstje</div>
+
+  <label class="veldlabel" for="setup-code">Lijstcode</label>
+  <input type="text" id="setup-code" placeholder="Bijv. KAAS-4821" maxlength="12" autocomplete="off">
+  <button class="grote-knop secundair" id="meedoen-knop">Meedoen</button>
+
+  <div id="setup-melding"></div>
+</div>
+
+<main id="app" style="display:none;">
+  <div class="statusregel">
+    <span><span class="live-punt" id="punt"></span><span id="teller">—</span></span>
+    <span id="ververst">—</span>
+  </div>
+  <div id="meldingvak"></div>
+  <div id="lijst"></div>
+</main>
+
+<div id="toevoegbalk" style="display:none;">
+  <div class="balk-binnen">
+    <div class="rij1">
+      <input type="text" id="nieuw-naam" placeholder="Wat moet erbij?" maxlength="60" autocomplete="off">
+      <input type="number" id="nieuw-aantal" value="1" min="1" max="999">
+    </div>
+    <div class="rij2">
+      <input type="text" id="nieuw-cat" list="cat-suggesties" placeholder="Categorie" maxlength="30" autocomplete="off">
+      <datalist id="cat-suggesties"></datalist>
+      <button id="toevoeg-knop">Zet erbij</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   INSTELLINGEN -- vul hier je eigen Supabase-gegevens in
+   =====================================================================
+   Supabase > Project Settings > Data API:
+     SUPABASE_URL       = "Project URL"
+     SUPABASE_ANON_KEY  = de "anon public" sleutel
+   ===================================================================== */
+
+const SUPABASE_URL      = "https://eiwzsyvfpvbpcejcgyjj.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_NeVUsblVUL2xNfIER0WnXg_QoocMusZ";
+
+/* ================================================================== */
+
+/* Soorten lijstjes met hun eigen categorieen.
+   Wil je er een bij? Zet er hier een regel bij, meer is niet nodig. */
+const SOORTEN = {
+  "Boodschappen": ["Groente & fruit","Zuivel","Brood & beleg","Vlees & vis",
+                   "Diepvries","Voorraadkast","Drinken","Huishouden"],
+  "Tuincentrum":  ["Planten","Zaden & bollen","Aarde & mest","Potten & bakken",
+                   "Gereedschap","Decoratie"],
+  "Uitzet / verhuizen": ["Keuken","Slaapkamer","Badkamer","Woonkamer",
+                         "Schoonmaak","Klein huisraad"],
+  "Klussen":      ["Gereedschap","Hout & plaat","Verf & kit","Bevestiging",
+                   "Elektra","Sanitair"],
+  "Paklijst":     ["Kleding","Toiletspullen","Documenten","Elektronica","Medisch"],
+  "Feest":        ["Eten","Drinken","Versiering","Servies","Muziek"],
+  "Vrij":         [],
+};
+
+const INGESTELD = SUPABASE_URL.startsWith("http") && SUPABASE_ANON_KEY.length > 20;
+
+let mijnNaam = "", lijstCode = "", lijstNaam = "", lijstSoort = "Boodschappen";
+let items = [], pollTimer = null, bezig = false, gekozenSoort = "Boodschappen";
+
+/* ---------- database ---------- */
+const db = {
+  kop(){
+    // De apikey-header is wat Supabase altijd verwacht.
+    // De Authorization-header sturen we alleen mee bij een OUDE sleutel
+    // (een JWT, begint met "eyJ"). De nieuwe sb_publishable_-sleutels zijn
+    // geen JWT; die daar meesturen kan een 401 opleveren.
+    const h = {
+      "apikey": SUPABASE_ANON_KEY,
+      "Content-Type": "application/json",
+    };
+    if (SUPABASE_ANON_KEY.startsWith("eyJ")) {
+      h["Authorization"] = "Bearer " + SUPABASE_ANON_KEY;
+    }
+    return h;
+  },
+  async haalLijstInfo(code){
+    const url = `${SUPABASE_URL}/rest/v1/lijsten?code=eq.${encodeURIComponent(code)}`;
+    const r = await fetch(url, {headers: this.kop()});
+    if(!r.ok) throw new Error(`lijst ophalen mislukt (${r.status})`);
+    const rijen = await r.json();
+    return rijen[0] || null;
+  },
+  async maakLijst(code, naam, soort){
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/lijsten`, {
+      method:"POST",
+      headers:{...this.kop(), "Prefer":"return=representation"},
+      body: JSON.stringify({code, naam, soort}),
+    });
+    if(!r.ok) throw new Error(`lijst aanmaken mislukt (${r.status})`);
+    return await r.json();
+  },
+  async haalItems(code){
+    const url = `${SUPABASE_URL}/rest/v1/items`
+      + `?lijst_code=eq.${encodeURIComponent(code)}&order=toegevoegd_op.asc`;
+    const r = await fetch(url, {headers: this.kop()});
+    if(!r.ok) throw new Error(`ophalen mislukt (${r.status})`);
+    return await r.json();
+  },
+  async voegToe(rij){
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/items`, {
+      method:"POST",
+      headers:{...this.kop(), "Prefer":"return=representation"},
+      body: JSON.stringify(rij),
+    });
+    if(!r.ok) throw new Error(`toevoegen mislukt (${r.status})`);
+    return await r.json();
+  },
+  async wijzig(id, velden){
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/items?id=eq.${encodeURIComponent(id)}`, {
+      method:"PATCH", headers:this.kop(), body: JSON.stringify(velden),
+    });
+    if(!r.ok) throw new Error(`wijzigen mislukt (${r.status})`);
+  },
+  async verwijder(id){
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/items?id=eq.${encodeURIComponent(id)}`, {
+      method:"DELETE", headers:this.kop(),
+    });
+    if(!r.ok) throw new Error(`verwijderen mislukt (${r.status})`);
+  },
+};
+
+/* ---------- hulpjes ---------- */
+function esc(s){
+  return String(s??"").replace(/[&<>"']/g, c =>
+    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function maakCode(){
+  const w = ["KAAS","BROOD","APPEL","MELK","PEER","SOEP","RIJST","NOOT","BLAD","STEEN"];
+  return `${w[Math.floor(Math.random()*w.length)]}-${Math.floor(1000+Math.random()*9000)}`;
+}
+function setupMelding(tekst, soort){
+  document.getElementById("setup-melding").innerHTML =
+    tekst ? `<div class="melding ${soort}" style="margin-top:14px;">${tekst}</div>` : "";
+}
+function toonMelding(tekst, soort){
+  document.getElementById("meldingvak").innerHTML =
+    tekst ? `<div class="melding ${soort||"info"}">${tekst}</div>` : "";
+}
+function deelLink(){
+  const u = new URL(window.location.href);
+  u.searchParams.set("lijst", lijstCode);
+  u.hash = "";
+  return u.toString();
+}
+
+/* Volgorde van categoriekoppen: eerst die van de soort, daarna eigen
+   categorieen op alfabet, en Overig altijd onderaan. */
+function categorieVolgorde(){
+  const vast = SOORTEN[lijstSoort] || [];
+  const inGebruik = [...new Set(items.map(i => i.categorie))];
+  const eigen = inGebruik
+    .filter(c => !vast.includes(c) && c !== "Overig")
+    .sort((a,b) => a.localeCompare(b,"nl"));
+  return [...vast, ...eigen, "Overig"];
+}
+
+function vulCategorieSuggesties(){
+  const lijst = document.getElementById("cat-suggesties");
+  const vast = SOORTEN[lijstSoort] || [];
+  const inGebruik = [...new Set(items.map(i => i.categorie))];
+  const alles = [...new Set([...vast, ...inGebruik, "Overig"])];
+  lijst.innerHTML = alles.map(c => `<option value="${esc(c)}"></option>`).join("");
+}
+
+/* ---------- soortkiezer opbouwen ---------- */
+(function bouwSoortkiezer(){
+  const vak = document.getElementById("soortkiezer");
+  vak.innerHTML = Object.keys(SOORTEN).map((s,i) =>
+    `<button type="button" class="soortknop ${i===0?"aan":""}" data-soort="${esc(s)}">${esc(s)}</button>`
+  ).join("");
+  vak.querySelectorAll(".soortknop").forEach(b => {
+    b.addEventListener("click", () => {
+      vak.querySelectorAll(".soortknop").forEach(x => x.classList.remove("aan"));
+      b.classList.add("aan");
+      gekozenSoort = b.dataset.soort;
+    });
+  });
+})();
+
+/* ---------- lijst tonen ---------- */
+function toonLijst(){
+  const vak = document.getElementById("lijst");
+  const open = items.filter(i => !i.af).length;
+  const gedaan = items.filter(i => i.af).length;
+  document.getElementById("teller").textContent =
+    items.length === 0 ? "Nog niks op de lijst" : `${open} te doen · ${gedaan} gedaan`;
+
+  vulCategorieSuggesties();
+
+  if(items.length === 0){
+    vak.innerHTML = `<div class="leeg">
+      <div class="leeg-kop">Leeg lijstje</div>
+      <div class="leeg-tekst">Zet hieronder het eerste ding erbij.<br>
+      Deel de link of de code <b>${esc(lijstCode)}</b> zodat iemand kan meedoen.</div></div>`;
+    return;
+  }
+
+  const perCat = {};
+  items.forEach(i => { (perCat[i.categorie] ||= []).push(i); });
+
+  let html = "";
+  categorieVolgorde().forEach(cat => {
+    const groep = perCat[cat];
+    if(!groep || !groep.length) return;
+    groep.sort((a,b) => (a.af === b.af)
+      ? String(a.toegevoegd_op).localeCompare(String(b.toegevoegd_op))
+      : (a.af ? 1 : -1));
+    html += `<div class="categorie-kop">${esc(cat)}</div>`;
+    groep.forEach(i => {
+      const meta = i.af
+        ? `van ${esc(i.door)} · <span class="af-door">afgevinkt door ${esc(i.af_door||"?")}</span>`
+        : `toegevoegd door ${esc(i.door)}`;
+      html += `<div class="item ${i.af?"af":""}">
+        <div class="aantaltag">${esc(i.aantal)}</div>
+        <div class="itemtekst">
+          <div class="itemnaam">${esc(i.naam)}</div>
+          <div class="itemmeta">${meta}</div>
+        </div>
+        <div class="itemknoppen">
+          <button class="vinkknop" data-vink="${esc(i.id)}">${i.af?"↺":"✓"}</button>
+          <button class="wegknop" data-weg="${esc(i.id)}">✕</button>
+        </div></div>`;
+    });
+  });
+  vak.innerHTML = html;
+
+  vak.querySelectorAll("[data-vink]").forEach(b =>
+    b.addEventListener("click", () => vinkAf(b.dataset.vink)));
+  vak.querySelectorAll("[data-weg]").forEach(b =>
+    b.addEventListener("click", () => haalWeg(b.dataset.weg)));
+}
+
+/* ---------- acties ---------- */
+async function metFoutafhandeling(fn){
+  if(bezig) return;
+  bezig = true;
+  try{
+    await fn();
+    await ververs();
+    toonMelding("");
+  }catch(e){
+    const m = String(e.message);
+    const hint = (m.includes("401") || m.includes("403"))
+      ? "De database weigert de sleutel. Controleer de publishable key bovenin index.html."
+      : "Controleer je verbinding.";
+    toonMelding("Dat lukte niet: " + m + ". " + hint, "fout");
+  }finally{
+    bezig = false;
+  }
+}
+
+async function voegToe(){
+  const naamVeld = document.getElementById("nieuw-naam");
+  const naam = naamVeld.value.trim();
+  if(!naam) return;
+  const aantal = Math.max(1, parseInt(document.getElementById("nieuw-aantal").value) || 1);
+  const catVeld = document.getElementById("nieuw-cat");
+  const categorie = catVeld.value.trim() || "Overig";
+
+  naamVeld.value = "";
+  document.getElementById("nieuw-aantal").value = 1;
+  naamVeld.focus();
+
+  await metFoutafhandeling(() => db.voegToe({
+    lijst_code: lijstCode, naam, aantal, categorie,
+    door: mijnNaam, af: false, af_door: null,
+  }));
+}
+
+async function vinkAf(id){
+  const item = items.find(i => String(i.id) === String(id));
+  if(!item) return;
+  const wordtAf = !item.af;
+  await metFoutafhandeling(() =>
+    db.wijzig(id, {af: wordtAf, af_door: wordtAf ? mijnNaam : null}));
+}
+
+async function haalWeg(id){
+  await metFoutafhandeling(() => db.verwijder(id));
+}
+
+/* ---------- verversen ---------- */
+async function ververs(){
+  try{
+    const nieuw = await db.haalItems(lijstCode);
+    if(JSON.stringify(nieuw) !== JSON.stringify(items)){
+      items = nieuw;
+      toonLijst();
+    }
+    document.getElementById("punt").classList.remove("fout");
+    document.getElementById("ververst").textContent =
+      "bij " + new Date().toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"});
+  }catch(e){
+    document.getElementById("punt").classList.add("fout");
+    document.getElementById("ververst").textContent = "geen verbinding";
+  }
+}
+
+/* ---------- opstarten ---------- */
+function onthoudMij(){
+  try{
+    localStorage.setItem("lijstjes-mij",
+      JSON.stringify({naam: mijnNaam, code: lijstCode}));
+  }catch(e){}
+}
+
+async function start(){
+  onthoudMij();
+
+  // lijstinfo ophalen; bestaat hij nog niet, dan tonen we de code als naam
+  try{
+    const info = await db.haalLijstInfo(lijstCode);
+    if(info){
+      lijstNaam  = info.naam;
+      lijstSoort = SOORTEN[info.soort] ? info.soort : "Vrij";
+    }else{
+      lijstNaam = lijstCode; lijstSoort = "Vrij";
+    }
+  }catch(e){
+    lijstNaam = lijstCode; lijstSoort = "Vrij";
+  }
+
+  document.getElementById("setup").style.display = "none";
+  document.getElementById("app").style.display = "block";
+  document.getElementById("toevoegbalk").style.display = "block";
+  document.getElementById("codebalk").style.display = "flex";
+  document.getElementById("lijstnaam").textContent = lijstNaam;
+  document.getElementById("lijstcode").textContent = lijstCode;
+  document.getElementById("soortchip").textContent = lijstSoort;
+  document.getElementById("mijn-naam").textContent = mijnNaam;
+  document.title = lijstNaam;
+
+  await ververs();
+  if(pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(ververs, 4000);
+}
+
+document.getElementById("nieuwe-lijst-knop").addEventListener("click", async () => {
+  const naam = document.getElementById("setup-naam").value.trim();
+  const lnaam = document.getElementById("setup-lijstnaam").value.trim();
+  if(!naam){ setupMelding("Vul eerst je naam in.","fout"); return; }
+  if(!INGESTELD){ setupMelding("De app is nog niet gekoppeld aan een database. Vul bovenin de code je Supabase-gegevens in.","fout"); return; }
+  try{
+    mijnNaam = naam;
+    lijstCode = maakCode();
+    await db.maakLijst(lijstCode, lnaam || gekozenSoort, gekozenSoort);
+    start();
+  }catch(e){
+    setupMelding("Het lijstje kon niet worden aangemaakt: " + e.message, "fout");
+  }
+});
+
+document.getElementById("meedoen-knop").addEventListener("click", async () => {
+  const naam = document.getElementById("setup-naam").value.trim();
+  const code = document.getElementById("setup-code").value.trim().toUpperCase();
+  if(!naam){ setupMelding("Vul eerst je naam in.","fout"); return; }
+  if(!code){ setupMelding("Vul de lijstcode in die je hebt gekregen.","fout"); return; }
+  if(!INGESTELD){ setupMelding("De app is nog niet gekoppeld aan een database.","fout"); return; }
+  try{
+    mijnNaam = naam;
+    lijstCode = code;
+    start();
+  }catch(e){
+    setupMelding("Meedoen lukte niet: " + e.message, "fout");
+  }
+});
+
+document.getElementById("toevoeg-knop").addEventListener("click", voegToe);
+document.getElementById("nieuw-naam").addEventListener("keydown", e => {
+  if(e.key === "Enter") voegToe();
+});
+document.getElementById("nieuw-cat").addEventListener("keydown", e => {
+  if(e.key === "Enter") voegToe();
+});
+
+document.getElementById("deel-knop").addEventListener("click", async () => {
+  const knop = document.getElementById("deel-knop");
+  const link = deelLink();
+  try{
+    if(navigator.share){
+      await navigator.share({title:lijstNaam, text:"Doe mee met het lijstje:", url:link});
+      return;
+    }
+    await navigator.clipboard.writeText(link);
+    knop.textContent = "Gekopieerd";
+    setTimeout(() => knop.textContent = "Deel link", 1800);
+  }catch(e){
+    knop.textContent = lijstCode;
+  }
+});
+
+/* ---------- eerste keer laden ---------- */
+(function init(){
+  if(!INGESTELD){
+    document.getElementById("config-waarschuwing").innerHTML =
+      `<div class="melding fout" style="margin-bottom:20px;">
+       Nog niet gekoppeld aan een database. Zet bovenin dit bestand je
+       Supabase Project URL en anon key neer, anders kan het lijstje niet
+       gedeeld worden.</div>`;
+  }
+
+  const uitLink = new URLSearchParams(window.location.search).get("lijst");
+  let opgeslagen = null;
+  try{
+    const ruw = localStorage.getItem("lijstjes-mij");
+    if(ruw) opgeslagen = JSON.parse(ruw);
+  }catch(e){}
+
+  if(uitLink){
+    document.getElementById("setup-code").value = uitLink.toUpperCase();
+    if(opgeslagen?.naam && INGESTELD){
+      mijnNaam = opgeslagen.naam;
+      lijstCode = uitLink.toUpperCase();
+      start();
+      return;
+    }
+    if(opgeslagen?.naam) document.getElementById("setup-naam").value = opgeslagen.naam;
+    setupMelding("Je bent uitgenodigd voor lijst <b>" + esc(uitLink.toUpperCase()) +
+                 "</b>. Vul je naam in en klik op Meedoen.","info");
+    return;
+  }
+
+  if(opgeslagen?.naam && opgeslagen?.code && INGESTELD){
+    mijnNaam = opgeslagen.naam;
+    lijstCode = opgeslagen.code;
+    start();
+  }else if(opgeslagen?.naam){
+    document.getElementById("setup-naam").value = opgeslagen.naam;
+  }
+})();
+
+/* ---------- app-gedrag (PWA) ---------- */
+if("serviceWorker" in navigator){
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {
+      /* geen probleem: de app werkt ook zonder */
+    });
+  });
+}
+</script>
+
+</body>
+</html>
