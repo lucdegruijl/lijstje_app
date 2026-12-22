@@ -3,262 +3,424 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Samen — gedeelde lijstjes</title>
+<title>Samen</title>
 
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#161D18">
+<meta name="theme-color" content="#FCFBF8">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Samen">
 <link rel="apple-touch-icon" href="icon-192.png">
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;600&family=Work+Sans:wght@400;500;600&display=swap');
-
   :root{
-    --paper:#EDF0EA; --card:#FFFFFF; --ink:#161D18; --muted:#6E786F;
-    --line:#CBD3C8; --tag:#FFD429; --done:#2F7D5B; --alert:#C4442E;
+    --paper:#FCFBF8;
+    --card:#FFFFFF;
+    --ink:#23282A;
+    --soft:#8E9590;
+    --line:#EDEBE4;
+    --leaf:#5C8F6E;
+    --leaf-licht:#EAF2EC;
+    --rood:#B4544A;
+    --rood-licht:#FBEDEB;
+    --r-groot:20px;
+    --r-klein:13px;
+    --schaduw:0 1px 2px rgba(35,40,42,.04), 0 10px 26px -18px rgba(35,40,42,.28);
   }
+
   *{box-sizing:border-box;}
+  html,body{height:100%;}
+
   body{
-    margin:0;background:var(--paper);color:var(--ink);
-    font-family:'Work Sans',system-ui,sans-serif;
-    padding-bottom:calc(190px + env(safe-area-inset-bottom));
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Figtree',system-ui,-apple-system,sans-serif;
+    font-size:16px;
+    line-height:1.5;
     -webkit-font-smoothing:antialiased;
+    -webkit-tap-highlight-color:transparent;
   }
 
+  h1,h2,h3{
+    font-family:'Fraunces',Georgia,serif;
+    font-weight:500;
+    letter-spacing:-.012em;
+    margin:0;
+    line-height:1.2;
+  }
+
+  button{font-family:inherit;color:inherit;}
+
+  .wrap{max-width:560px;margin:0 auto;padding:0 18px;}
+
+  /* ---------------- Koppen ---------------- */
   header{
-    background:var(--ink);color:var(--paper);
-    padding:calc(16px + env(safe-area-inset-top)) 18px 15px;
-    position:sticky;top:0;z-index:20;
+    padding:calc(18px + env(safe-area-inset-top)) 0 14px;
+    background:var(--paper);
+    position:sticky;top:0;z-index:30;
   }
+  header.met-lijn{border-bottom:1px solid var(--line);}
+
   .merk{
-    font-family:'IBM Plex Mono',monospace;font-size:10px;
-    text-transform:uppercase;letter-spacing:.18em;color:#7D887E;margin:0 0 3px;
+    font-family:'Fraunces',serif;
+    font-size:17px;font-weight:600;
+    letter-spacing:-.01em;
   }
-  .kop{
-    font-family:'Anton',sans-serif;font-size:27px;letter-spacing:.01em;
-    text-transform:uppercase;line-height:1.05;margin:0;word-break:break-word;
-  }
-  .kop span{color:var(--tag);}
-  .codebalk{display:flex;align-items:center;gap:9px;margin-top:11px;flex-wrap:wrap;}
-  .code{
-    font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:14px;
-    background:var(--tag);color:var(--ink);padding:4px 9px;border-radius:3px;letter-spacing:.14em;
-  }
-  .soortchip{
-    font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;
-    letter-spacing:.09em;border:1px solid #3C463D;color:#A9B3A9;padding:4px 8px;border-radius:3px;
-  }
-  .ikben{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#A9B3A9;}
-  .ikben b{color:var(--paper);}
-  .knopje{
-    font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;
-    letter-spacing:.08em;background:transparent;border:1px solid #3C463D;color:#A9B3A9;
-    padding:4px 9px;border-radius:3px;cursor:pointer;
-  }
-  .knopje:hover{border-color:var(--tag);color:var(--tag);}
+  .groet{color:var(--soft);font-size:14px;margin-top:1px;}
+  .kop-rij{display:flex;align-items:flex-start;gap:12px;}
+  .kop-rij .rechts{margin-left:auto;display:flex;gap:8px;align-items:center;}
 
-  /* ---------- Setup ---------- */
-  #setup{padding:26px 18px;max-width:520px;margin:0 auto;}
-  .setup-kop{font-family:'Anton',sans-serif;font-size:21px;text-transform:uppercase;margin:0 0 6px;}
-  .setup-uitleg{color:var(--muted);font-size:14px;margin:0 0 22px;line-height:1.5;}
-  .veldlabel{
-    font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;
-    letter-spacing:.1em;color:var(--muted);display:block;margin-bottom:6px;margin-top:16px;
+  .tekstknop{
+    background:none;border:none;padding:6px 2px;cursor:pointer;
+    font-size:13.5px;color:var(--soft);
   }
-  .veldlabel:first-of-type{margin-top:0;}
-  input[type=text],input[type=number],select{
-    font-family:'Work Sans',sans-serif;font-size:16px;width:100%;padding:12px;
-    border:1.5px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);
-  }
-  input:focus,select:focus{outline:2px solid var(--ink);outline-offset:1px;}
+  .tekstknop:hover{color:var(--ink);}
 
-  .soortkiezer{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .terug{
+    display:inline-flex;align-items:center;gap:6px;
+    background:none;border:none;padding:4px 8px 4px 0;margin:0 0 6px -2px;
+    cursor:pointer;font-size:14px;color:var(--soft);
+  }
+  .terug:hover{color:var(--ink);}
+  .terug svg{width:15px;height:15px;}
+
+  .lijsttitel{font-size:25px;}
+  .lijstonder{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    margin-top:6px;font-size:13px;color:var(--soft);
+  }
+  .soortje{
+    padding:2px 9px;border-radius:999px;
+    background:var(--tint,var(--leaf-licht));
+    color:var(--ink);font-size:12.5px;
+  }
+  .codeje{
+    font-size:12.5px;color:var(--soft);
+    border:1px solid var(--line);border-radius:999px;padding:2px 9px;
+  }
+
+  /* ---------------- Velden & knoppen ---------------- */
+  label.veld{display:block;margin-bottom:14px;}
+  .veldnaam{display:block;font-size:13.5px;color:var(--soft);margin-bottom:6px;}
+
+  input[type=text],input[type=number]{
+    font-family:inherit;font-size:16px;color:var(--ink);
+    width:100%;padding:12px 14px;
+    background:var(--card);
+    border:1px solid var(--line);border-radius:var(--r-klein);
+    transition:border-color .15s,box-shadow .15s;
+  }
+  input::placeholder{color:#B7BCB7;}
+  input:focus{
+    outline:none;border-color:var(--leaf);
+    box-shadow:0 0 0 3px var(--leaf-licht);
+  }
+
+  .knop{
+    font-size:15.5px;font-weight:500;
+    padding:12px 20px;border:none;border-radius:999px;cursor:pointer;
+    background:var(--leaf);color:#fff;
+    transition:filter .15s;
+  }
+  .knop:hover{filter:brightness(1.06);}
+  .knop:disabled{opacity:.45;cursor:not-allowed;}
+  .knop.breed{display:block;width:100%;}
+  .knop.rustig{background:var(--card);color:var(--ink);border:1px solid var(--line);}
+  .knop.rustig:hover{background:#F7F6F2;filter:none;}
+
+  /* ---------------- Keuze van soort ---------------- */
+  .soorten{display:flex;flex-wrap:wrap;gap:7px;}
   .soortknop{
-    font-family:'Work Sans',sans-serif;font-size:13.5px;font-weight:500;
-    background:var(--card);border:1.5px solid var(--line);border-radius:4px;
-    padding:12px 10px;cursor:pointer;text-align:left;color:var(--ink);
+    font-size:14px;padding:8px 14px;cursor:pointer;
+    background:var(--card);border:1px solid var(--line);border-radius:999px;
+    transition:background .15s,border-color .15s;
   }
-  .soortknop.aan{border-color:var(--ink);background:var(--tag);font-weight:600;}
+  .soortknop:hover{border-color:#DCD9D0;}
+  .soortknop.aan{background:var(--leaf-licht);border-color:var(--leaf);}
 
-  .grote-knop{
-    font-family:'Anton',sans-serif;font-size:17px;text-transform:uppercase;letter-spacing:.04em;
-    background:var(--ink);color:var(--tag);border:none;border-radius:4px;
-    padding:14px 20px;width:100%;cursor:pointer;margin-top:18px;
-  }
-  .grote-knop.secundair{background:var(--tag);color:var(--ink);}
-  .scheiding{
-    display:flex;align-items:center;gap:12px;margin:28px 0 4px;color:var(--muted);
-    font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;
-  }
-  .scheiding::before,.scheiding::after{content:'';flex:1;height:1px;background:var(--line);}
+  /* ---------------- Overzicht ---------------- */
+  .sectiekop{font-size:19px;margin:22px 0 12px;}
 
-  /* ---------- Lijst ---------- */
-  main{padding:16px 14px;max-width:620px;margin:0 auto;}
-  .statusregel{
-    font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;
-    letter-spacing:.09em;color:var(--muted);display:flex;justify-content:space-between;
-    align-items:center;margin-bottom:12px;
+  .lijstkaart{
+    display:flex;align-items:stretch;gap:0;
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r-groot);box-shadow:var(--schaduw);
+    margin-bottom:11px;overflow:hidden;
+    cursor:pointer;text-align:left;width:100%;padding:0;
+    transition:border-color .15s;
   }
-  .live-punt{
-    display:inline-block;width:6px;height:6px;border-radius:50%;
-    background:var(--done);margin-right:5px;vertical-align:1px;
+  .lijstkaart:hover{border-color:#DCD9D0;}
+  .kaartband{
+    width:10px;flex-shrink:0;
+    background:var(--tint,#E7EFE9);
+    box-shadow:inset -1px 0 0 rgba(35,40,42,.05);
   }
-  .live-punt.fout{background:var(--alert);}
+  .kaartbinnen{flex:1;padding:14px 16px;min-width:0;}
+  .kaartnaam{
+    font-family:'Fraunces',serif;font-weight:600;font-size:17.5px;
+    letter-spacing:-.01em;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .kaartregel{font-size:13.5px;color:var(--soft);margin-top:2px;}
+  .balkje{
+    height:3px;border-radius:999px;background:#F0EEE8;
+    margin-top:10px;overflow:hidden;
+  }
+  .balkje span{display:block;height:100%;background:var(--leaf);border-radius:999px;}
+  .kaartweg{
+    background:none;border:none;cursor:pointer;
+    padding:0 14px;color:#C9CDC8;font-size:17px;
+    display:flex;align-items:center;
+  }
+  .kaartweg:hover{color:var(--rood);}
 
-  .categorie-kop{
-    font-family:'Anton',sans-serif;font-size:12.5px;text-transform:uppercase;letter-spacing:.11em;
-    color:var(--muted);margin:20px 0 8px;padding-bottom:5px;border-bottom:2px solid var(--line);
+  .leeg{
+    border:1px dashed var(--line);border-radius:var(--r-groot);
+    padding:30px 22px;text-align:center;background:var(--card);
   }
-  .categorie-kop:first-child{margin-top:0;}
+  .leeg h3{font-size:18px;margin-bottom:5px;}
+  .leeg p{color:var(--soft);font-size:14.5px;margin:0;}
+
+  /* ---------------- Items ---------------- */
+  .groepkop{
+    display:flex;align-items:center;gap:8px;
+    margin:22px 0 9px;font-size:14px;color:var(--soft);
+  }
+  .groepkop:first-child{margin-top:4px;}
+  .stip{width:8px;height:8px;border-radius:50%;background:var(--tint,#DCE7DF);flex-shrink:0;}
+  .groepkop .streep{flex:1;height:1px;background:var(--line);}
 
   .item{
-    display:flex;align-items:stretch;background:var(--card);
-    border:1.5px solid var(--line);border-radius:5px;margin-bottom:8px;overflow:hidden;
+    display:flex;align-items:center;gap:12px;
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r-klein);padding:11px 12px;margin-bottom:7px;
   }
-  .item.af{opacity:.6;}
-  .aantaltag{
-    background:var(--tag);font-family:'Anton',sans-serif;font-size:18px;
-    display:flex;align-items:center;justify-content:center;min-width:50px;padding:0 8px;
-    border-right:1.5px solid var(--line);flex-shrink:0;
+  .vink{
+    width:25px;height:25px;flex-shrink:0;cursor:pointer;
+    border:1.5px solid #D3D7D2;border-radius:50%;
+    background:var(--card);padding:0;
+    display:flex;align-items:center;justify-content:center;
+    transition:background .15s,border-color .15s;
   }
-  .item.af .aantaltag{background:var(--done);color:#fff;}
-  .itemtekst{flex:1;padding:10px 12px;min-width:0;}
-  .itemnaam{
-    font-family:'Anton',sans-serif;font-size:16.5px;text-transform:uppercase;
-    line-height:1.15;word-break:break-word;
-  }
-  .item.af .itemnaam{text-decoration:line-through;}
-  .itemmeta{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);margin-top:3px;}
-  .itemmeta .af-door{color:var(--done);font-weight:600;}
-  .itemknoppen{display:flex;flex-direction:column;border-left:1.5px solid var(--line);}
-  .vinkknop,.wegknop{
-    background:var(--card);border:none;cursor:pointer;width:46px;flex:1;font-size:17px;
-    color:var(--muted);display:flex;align-items:center;justify-content:center;
-  }
-  .vinkknop:hover{background:var(--done);color:#fff;}
-  .wegknop{border-top:1.5px solid var(--line);font-size:14px;}
-  .wegknop:hover{background:var(--alert);color:#fff;}
+  .vink:hover{border-color:var(--leaf);}
+  .vink svg{width:13px;height:13px;opacity:0;transition:opacity .15s;}
+  .item.af .vink{background:var(--leaf);border-color:var(--leaf);}
+  .item.af .vink svg{opacity:1;}
 
-  .leeg{text-align:center;padding:42px 18px;color:var(--muted);}
-  .leeg-kop{font-family:'Anton',sans-serif;font-size:18px;text-transform:uppercase;color:var(--ink);margin-bottom:6px;}
-  .leeg-tekst{font-size:14px;line-height:1.55;}
+  .itemtekst{flex:1;min-width:0;}
+  .itemnaam{font-size:16px;line-height:1.35;word-break:break-word;}
+  .itemnaam .aantal{color:var(--soft);font-variant-numeric:tabular-nums;}
+  .item.af .itemnaam{color:var(--soft);text-decoration:line-through;text-decoration-color:#C8CCC7;}
+  .itemmeta{font-size:12.5px;color:var(--soft);margin-top:1px;}
 
-  /* ---------- Toevoegbalk ---------- */
+  .itemweg{
+    background:none;border:none;cursor:pointer;padding:6px;
+    color:#CFD3CE;font-size:15px;line-height:1;flex-shrink:0;
+  }
+  .itemweg:hover{color:var(--rood);}
+
+  /* ---------------- Toevoegbalk ---------------- */
   #toevoegbalk{
-    position:fixed;bottom:0;left:0;right:0;background:var(--ink);
-    padding:12px 14px calc(16px + env(safe-area-inset-bottom));z-index:20;
+    position:fixed;left:0;right:0;bottom:0;z-index:30;
+    background:rgba(252,251,248,.94);
+    backdrop-filter:blur(8px);
+    border-top:1px solid var(--line);
+    padding:11px 0 calc(13px + env(safe-area-inset-bottom));
   }
-  .balk-binnen{max-width:620px;margin:0 auto;}
-  .rij1{display:flex;gap:8px;margin-bottom:8px;}
-  .rij2{display:flex;gap:8px;}
+  .balkrijen{display:flex;flex-direction:column;gap:8px;}
+  .rij{display:flex;gap:8px;}
   #nieuw-naam{flex:1;}
-  #nieuw-aantal{width:70px;text-align:center;font-family:'IBM Plex Mono',monospace;}
+  #nieuw-aantal{width:64px;text-align:center;}
   #nieuw-cat{flex:1;}
-  #toevoeg-knop{
-    font-family:'Anton',sans-serif;font-size:15px;text-transform:uppercase;letter-spacing:.04em;
-    background:var(--tag);color:var(--ink);border:none;border-radius:4px;
-    padding:0 20px;cursor:pointer;white-space:nowrap;
-  }
-  #toevoeg-knop:disabled{opacity:.45;cursor:not-allowed;}
 
+  /* ---------------- Sheet ---------------- */
+  .sluier{
+    position:fixed;inset:0;z-index:50;
+    background:rgba(35,40,42,.28);
+    display:flex;align-items:flex-end;justify-content:center;
+  }
+  .sheet{
+    background:var(--card);width:100%;max-width:560px;
+    border-radius:24px 24px 0 0;
+    padding:22px 18px calc(22px + env(safe-area-inset-bottom));
+    box-shadow:0 -12px 40px -20px rgba(35,40,42,.4);
+  }
+  @media (min-width:600px){
+    .sluier{align-items:center;}
+    .sheet{border-radius:24px;margin:0 18px;}
+  }
+  .sheetkop{display:flex;align-items:center;margin-bottom:16px;}
+  .sheetkop h2{font-size:21px;}
+  .sheetkop button{
+    margin-left:auto;background:none;border:none;cursor:pointer;
+    color:var(--soft);font-size:19px;padding:2px 4px;line-height:1;
+  }
+  .sheetkop button:hover{color:var(--ink);}
+
+  /* ---------------- Meldingen ---------------- */
   .melding{
-    font-family:'IBM Plex Mono',monospace;font-size:11px;padding:9px 12px;
-    border-radius:4px;margin-bottom:10px;line-height:1.5;
+    font-size:14px;line-height:1.45;padding:11px 13px;
+    border-radius:var(--r-klein);margin-bottom:12px;
   }
-  .melding.fout{background:#F7DDD8;color:var(--alert);border:1px solid var(--alert);}
-  .melding.info{background:var(--card);color:var(--muted);border:1px solid var(--line);}
+  .melding.fout{background:var(--rood-licht);color:var(--rood);}
+  .melding.rustig{background:#F4F3EE;color:var(--soft);}
 
-  @media (prefers-reduced-motion:no-preference){ .item{transition:opacity .18s ease;} }
+  .statusregel{
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:13px;color:var(--soft);padding:14px 0 4px;
+  }
+
+  .scherm{display:none;}
+  .scherm.aan{display:block;}
+
+  :focus-visible{outline:2px solid var(--leaf);outline-offset:2px;border-radius:4px;}
+
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;}
+  }
 </style>
 </head>
 <body>
 
-<header>
-  <p class="merk">Gedeelde lijstjes</p>
-  <h1 class="kop" id="lijstnaam">Samen<span>.</span></h1>
-  <div class="codebalk" id="codebalk" style="display:none;">
-    <span class="code" id="lijstcode">—</span>
-    <span class="soortchip" id="soortchip">—</span>
-    <button class="knopje" id="deel-knop">Deel link</button>
-    <span class="ikben">Jij: <b id="mijn-naam">—</b></span>
-  </div>
-</header>
-
-<div id="setup">
-  <div id="config-waarschuwing"></div>
-
-  <p class="setup-kop">Nieuw lijstje</p>
-  <p class="setup-uitleg">Je naam komt bij de dingen die jij toevoegt of afvinkt,
-     zodat de ander ziet wie wat deed.</p>
-
-  <label class="veldlabel" for="setup-naam">Jouw naam</label>
-  <input type="text" id="setup-naam" placeholder="Bijv. Luc" maxlength="20" autocomplete="off">
-
-  <label class="veldlabel" for="setup-lijstnaam">Naam van het lijstje</label>
-  <input type="text" id="setup-lijstnaam" placeholder="Bijv. Weekboodschappen" maxlength="40" autocomplete="off">
-
-  <label class="veldlabel">Wat voor lijstje is het?</label>
-  <div class="soortkiezer" id="soortkiezer"></div>
-
-  <button class="grote-knop" id="nieuwe-lijst-knop">Lijstje aanmaken</button>
-
-  <div class="scheiding">of doe mee met een bestaand lijstje</div>
-
-  <label class="veldlabel" for="setup-code">Lijstcode</label>
-  <input type="text" id="setup-code" placeholder="Bijv. KAAS-4821" maxlength="12" autocomplete="off">
-  <button class="grote-knop secundair" id="meedoen-knop">Meedoen</button>
-
-  <div id="setup-melding"></div>
+<!-- ============ NAAM ============ -->
+<div class="scherm aan" id="scherm-naam">
+  <header><div class="wrap"><span class="merk">Samen</span></div></header>
+  <main class="wrap" style="padding-top:26px;">
+    <div id="naam-melding"></div>
+    <h1 style="font-size:27px;">Hoe heet je?</h1>
+    <p style="color:var(--soft);margin:7px 0 22px;max-width:46ch;">
+      Je naam komt bij de dingen die jij toevoegt of afvinkt, zodat de ander ziet wie wat deed.
+    </p>
+    <label class="veld">
+      <span class="veldnaam">Je naam</span>
+      <input type="text" id="naam-invoer" placeholder="Luc" maxlength="20" autocomplete="given-name">
+    </label>
+    <button class="knop breed" id="naam-opslaan">Verder</button>
+  </main>
 </div>
 
-<main id="app" style="display:none;">
-  <div class="statusregel">
-    <span><span class="live-punt" id="punt"></span><span id="teller">—</span></span>
-    <span id="ververst">—</span>
-  </div>
-  <div id="meldingvak"></div>
-  <div id="lijst"></div>
-</main>
+<!-- ============ OVERZICHT ============ -->
+<div class="scherm" id="scherm-overzicht">
+  <header>
+    <div class="wrap kop-rij">
+      <div>
+        <div class="merk">Samen</div>
+        <div class="groet" id="groet"></div>
+      </div>
+      <div class="rechts">
+        <button class="tekstknop" id="naam-wijzig">Naam wijzigen</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div id="overzicht-melding"></div>
+    <h2 class="sectiekop">Je lijstjes</h2>
+    <div id="lijstkaarten"></div>
+    <div style="margin-top:18px;display:flex;flex-direction:column;gap:9px;">
+      <button class="knop breed" id="open-nieuw">Nieuw lijstje</button>
+      <button class="knop rustig breed" id="open-meedoen">Meedoen met een code</button>
+    </div>
+  </main>
+</div>
 
-<div id="toevoegbalk" style="display:none;">
-  <div class="balk-binnen">
-    <div class="rij1">
-      <input type="text" id="nieuw-naam" placeholder="Wat moet erbij?" maxlength="60" autocomplete="off">
-      <input type="number" id="nieuw-aantal" value="1" min="1" max="999">
+<!-- ============ EEN LIJSTJE ============ -->
+<div class="scherm" id="scherm-lijst">
+  <header class="met-lijn">
+    <div class="wrap">
+      <button class="terug" id="terug-knop">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"
+             stroke-linecap="round" stroke-linejoin="round"><path d="M10 13L5 8l5-5"/></svg>
+        Je lijstjes
+      </button>
+      <div class="kop-rij">
+        <div style="min-width:0;">
+          <h1 class="lijsttitel" id="lijst-titel">—</h1>
+          <div class="lijstonder">
+            <span class="soortje" id="lijst-soort">—</span>
+            <span class="codeje" id="lijst-code">—</span>
+          </div>
+        </div>
+        <div class="rechts">
+          <button class="tekstknop" id="deel-knop">Uitnodigen</button>
+        </div>
+      </div>
     </div>
-    <div class="rij2">
-      <input type="text" id="nieuw-cat" list="cat-suggesties" placeholder="Categorie" maxlength="30" autocomplete="off">
-      <datalist id="cat-suggesties"></datalist>
-      <button id="toevoeg-knop">Zet erbij</button>
+  </header>
+
+  <main class="wrap" style="padding-bottom:185px;">
+    <div class="statusregel">
+      <span id="teller"></span>
+      <span id="ververst"></span>
     </div>
+    <div id="lijst-melding"></div>
+    <div id="items"></div>
+  </main>
+
+  <div id="toevoegbalk">
+    <div class="wrap balkrijen">
+      <div class="rij">
+        <input type="text" id="nieuw-naam" placeholder="Wat moet erbij?" maxlength="60" autocomplete="off">
+        <input type="number" id="nieuw-aantal" value="1" min="1" max="999" aria-label="Aantal">
+      </div>
+      <div class="rij">
+        <input type="text" id="nieuw-cat" list="cat-tips" placeholder="Categorie" maxlength="30" autocomplete="off">
+        <datalist id="cat-tips"></datalist>
+        <button class="knop" id="toevoeg-knop">Zet erbij</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Sheets ============ -->
+<div class="sluier" id="sheet-nieuw" style="display:none;">
+  <div class="sheet">
+    <div class="sheetkop"><h2>Nieuw lijstje</h2><button data-sluit="sheet-nieuw">&times;</button></div>
+    <div id="nieuw-melding"></div>
+    <label class="veld">
+      <span class="veldnaam">Naam van het lijstje</span>
+      <input type="text" id="nl-naam" placeholder="Weekboodschappen" maxlength="40" autocomplete="off">
+    </label>
+    <div class="veld">
+      <span class="veldnaam">Waar is het voor?</span>
+      <div class="soorten" id="nl-soorten"></div>
+    </div>
+    <button class="knop breed" id="nl-maak" style="margin-top:6px;">Lijstje aanmaken</button>
+  </div>
+</div>
+
+<div class="sluier" id="sheet-meedoen" style="display:none;">
+  <div class="sheet">
+    <div class="sheetkop"><h2>Meedoen</h2><button data-sluit="sheet-meedoen">&times;</button></div>
+    <div id="mee-melding"></div>
+    <label class="veld">
+      <span class="veldnaam">Lijstcode die je hebt gekregen</span>
+      <input type="text" id="mee-code" placeholder="KAAS-4821" maxlength="12" autocomplete="off">
+    </label>
+    <button class="knop breed" id="mee-doe">Openen</button>
   </div>
 </div>
 
 <script>
 /* =====================================================================
-   INSTELLINGEN -- vul hier je eigen Supabase-gegevens in
-   =====================================================================
-   Supabase > Project Settings > Data API:
-     SUPABASE_URL       = "Project URL"
-     SUPABASE_ANON_KEY  = de "anon public" sleutel
+   INSTELLINGEN
    ===================================================================== */
-
 const SUPABASE_URL      = "https://eiwzsyvfpvbpcejcgyjj.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_NeVUsblVUL2xNfIER0WnXg_QoocMusZ";
 
-/* ================================================================== */
-
 /* Soorten lijstjes met hun eigen categorieen.
-   Wil je er een bij? Zet er hier een regel bij, meer is niet nodig. */
+   Een soort erbij? Zet hier een regel bij, meer is niet nodig. */
 const SOORTEN = {
   "Boodschappen": ["Groente & fruit","Zuivel","Brood & beleg","Vlees & vis",
                    "Diepvries","Voorraadkast","Drinken","Huishouden"],
   "Tuincentrum":  ["Planten","Zaden & bollen","Aarde & mest","Potten & bakken",
                    "Gereedschap","Decoratie"],
-  "Uitzet / verhuizen": ["Keuken","Slaapkamer","Badkamer","Woonkamer",
-                         "Schoonmaak","Klein huisraad"],
+  "Verhuizen":    ["Keuken","Slaapkamer","Badkamer","Woonkamer",
+                   "Schoonmaak","Klein huisraad"],
   "Klussen":      ["Gereedschap","Hout & plaat","Verf & kit","Bevestiging",
                    "Elektra","Sanitair"],
   "Paklijst":     ["Kleding","Toiletspullen","Documenten","Elektronica","Medisch"],
@@ -266,33 +428,38 @@ const SOORTEN = {
   "Vrij":         [],
 };
 
+const TINTEN = ["#D8E7DD","#F8DFCD","#D9E3F2","#EEDCEA","#F6EBC6","#D4E6E8","#E8E2D2"];
+
 const INGESTELD = SUPABASE_URL.startsWith("http") && SUPABASE_ANON_KEY.length > 20;
 
-let mijnNaam = "", lijstCode = "", lijstNaam = "", lijstSoort = "Boodschappen";
-let items = [], pollTimer = null, bezig = false, gekozenSoort = "Boodschappen";
+/* ---------------- toestand ---------------- */
+let mijnNaam = "";
+let mijnLijstjes = [];          // [{code, naam, soort}]
+let actief = null;              // {code, naam, soort}
+let items = [];
+let pollTimer = null;
+let bezig = false;
+let gekozenSoort = "Boodschappen";
 
-/* ---------- database ---------- */
+/* =====================================================================
+   DATABASE
+   ===================================================================== */
 const db = {
   kop(){
-    // De apikey-header is wat Supabase altijd verwacht.
-    // De Authorization-header sturen we alleen mee bij een OUDE sleutel
-    // (een JWT, begint met "eyJ"). De nieuwe sb_publishable_-sleutels zijn
-    // geen JWT; die daar meesturen kan een 401 opleveren.
-    const h = {
-      "apikey": SUPABASE_ANON_KEY,
-      "Content-Type": "application/json",
-    };
+    // De apikey-header is wat Supabase altijd verwacht. De Authorization-
+    // header alleen bij een oude JWT-sleutel (begint met "eyJ").
+    const h = {"apikey": SUPABASE_ANON_KEY, "Content-Type": "application/json"};
     if (SUPABASE_ANON_KEY.startsWith("eyJ")) {
       h["Authorization"] = "Bearer " + SUPABASE_ANON_KEY;
     }
     return h;
   },
-  async haalLijstInfo(code){
-    const url = `${SUPABASE_URL}/rest/v1/lijsten?code=eq.${encodeURIComponent(code)}`;
-    const r = await fetch(url, {headers: this.kop()});
-    if(!r.ok) throw new Error(`lijst ophalen mislukt (${r.status})`);
-    const rijen = await r.json();
-    return rijen[0] || null;
+  async lijstInfo(code){
+    const r = await fetch(
+      `${SUPABASE_URL}/rest/v1/lijsten?code=eq.${encodeURIComponent(code)}`,
+      {headers:this.kop()});
+    if(!r.ok) throw new Error(`lijstje ophalen mislukt (${r.status})`);
+    return (await r.json())[0] || null;
   },
   async maakLijst(code, naam, soort){
     const r = await fetch(`${SUPABASE_URL}/rest/v1/lijsten`, {
@@ -300,15 +467,41 @@ const db = {
       headers:{...this.kop(), "Prefer":"return=representation"},
       body: JSON.stringify({code, naam, soort}),
     });
-    if(!r.ok) throw new Error(`lijst aanmaken mislukt (${r.status})`);
-    return await r.json();
+    if(!r.ok) throw new Error(`aanmaken mislukt (${r.status})`);
+    return (await r.json())[0];
   },
-  async haalItems(code){
-    const url = `${SUPABASE_URL}/rest/v1/items`
-      + `?lijst_code=eq.${encodeURIComponent(code)}&order=toegevoegd_op.asc`;
-    const r = await fetch(url, {headers: this.kop()});
+  async items(code){
+    const r = await fetch(
+      `${SUPABASE_URL}/rest/v1/items?lijst_code=eq.${encodeURIComponent(code)}&order=toegevoegd_op.asc`,
+      {headers:this.kop()});
     if(!r.ok) throw new Error(`ophalen mislukt (${r.status})`);
     return await r.json();
+  },
+  /* Namen en soorten van alle lijstjes op het overzicht, in één verzoek. */
+  async namen(codes){
+    if(!codes.length) return [];
+    const lijst = codes.map(c => `"${c}"`).join(",");
+    const r = await fetch(
+      `${SUPABASE_URL}/rest/v1/lijsten?code=in.(${encodeURIComponent(lijst)})`,
+      {headers:this.kop()});
+    if(!r.ok) throw new Error(`namen ophalen mislukt (${r.status})`);
+    return await r.json();
+  },
+  /* Eén verzoek voor de tellingen van alle lijstjes op het overzicht. */
+  async tellingen(codes){
+    if(!codes.length) return {};
+    const lijst = codes.map(c => `"${c}"`).join(",");
+    const r = await fetch(
+      `${SUPABASE_URL}/rest/v1/items?lijst_code=in.(${encodeURIComponent(lijst)})&select=lijst_code,af`,
+      {headers:this.kop()});
+    if(!r.ok) throw new Error(`tellen mislukt (${r.status})`);
+    const rijen = await r.json();
+    const uit = {};
+    rijen.forEach(x => {
+      const t = uit[x.lijst_code] ||= {open:0, af:0};
+      x.af ? t.af++ : t.open++;
+    });
+    return uit;
   },
   async voegToe(rij){
     const r = await fetch(`${SUPABASE_URL}/rest/v1/items`, {
@@ -320,20 +513,20 @@ const db = {
     return await r.json();
   },
   async wijzig(id, velden){
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/items?id=eq.${encodeURIComponent(id)}`, {
-      method:"PATCH", headers:this.kop(), body: JSON.stringify(velden),
-    });
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/items?id=eq.${encodeURIComponent(id)}`,
+      {method:"PATCH", headers:this.kop(), body:JSON.stringify(velden)});
     if(!r.ok) throw new Error(`wijzigen mislukt (${r.status})`);
   },
   async verwijder(id){
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/items?id=eq.${encodeURIComponent(id)}`, {
-      method:"DELETE", headers:this.kop(),
-    });
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/items?id=eq.${encodeURIComponent(id)}`,
+      {method:"DELETE", headers:this.kop()});
     if(!r.ok) throw new Error(`verwijderen mislukt (${r.status})`);
   },
 };
 
-/* ---------- hulpjes ---------- */
+/* =====================================================================
+   HULPJES
+   ===================================================================== */
 function esc(s){
   return String(s??"").replace(/[&<>"']/g, c =>
     ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -342,70 +535,204 @@ function maakCode(){
   const w = ["KAAS","BROOD","APPEL","MELK","PEER","SOEP","RIJST","NOOT","BLAD","STEEN"];
   return `${w[Math.floor(Math.random()*w.length)]}-${Math.floor(1000+Math.random()*9000)}`;
 }
-function setupMelding(tekst, soort){
-  document.getElementById("setup-melding").innerHTML =
-    tekst ? `<div class="melding ${soort}" style="margin-top:14px;">${tekst}</div>` : "";
+function tintVan(tekst){
+  let n = 0;
+  for(const ch of String(tekst||"")) n = (n*31 + ch.charCodeAt(0)) >>> 0;
+  return TINTEN[n % TINTEN.length];
 }
-function toonMelding(tekst, soort){
-  document.getElementById("meldingvak").innerHTML =
-    tekst ? `<div class="melding ${soort||"info"}">${tekst}</div>` : "";
+function meld(waar, tekst, soort){
+  const el = document.getElementById(waar);
+  if(!el) return;
+  el.innerHTML = tekst ? `<div class="melding ${soort||"rustig"}">${tekst}</div>` : "";
 }
-function deelLink(){
-  const u = new URL(window.location.href);
-  u.searchParams.set("lijst", lijstCode);
-  u.hash = "";
-  return u.toString();
+function lees(sleutel, standaard){
+  try{ const r = localStorage.getItem(sleutel); return r ? JSON.parse(r) : standaard; }
+  catch(e){ return standaard; }
+}
+function schrijf(sleutel, waarde){
+  try{ localStorage.setItem(sleutel, JSON.stringify(waarde)); }catch(e){}
+}
+function bewaarLijstjes(){ schrijf("samen-lijstjes", mijnLijstjes); }
+
+function onthoudLijstje(code, naam, soort){
+  const bestaand = mijnLijstjes.find(l => l.code === code);
+  if(bestaand){
+    if(naam)  bestaand.naam  = naam;
+    if(soort) bestaand.soort = soort;
+  }else{
+    mijnLijstjes.unshift({code, naam: naam || code, soort: soort || "Vrij"});
+  }
+  bewaarLijstjes();
 }
 
-/* Volgorde van categoriekoppen: eerst die van de soort, daarna eigen
-   categorieen op alfabet, en Overig altijd onderaan. */
+function toonScherm(naam){
+  document.querySelectorAll(".scherm").forEach(s => s.classList.remove("aan"));
+  document.getElementById("scherm-" + naam).classList.add("aan");
+  window.scrollTo(0, 0);
+}
+
+function sheet(id, open){
+  document.getElementById(id).style.display = open ? "flex" : "none";
+}
+
+/* =====================================================================
+   OVERZICHT
+   ===================================================================== */
+async function toonOverzicht(){
+  stopPollen();
+  actief = null;
+  toonScherm("overzicht");
+  document.getElementById("groet").textContent = mijnNaam ? `Hoi ${mijnNaam}` : "";
+
+  const vak = document.getElementById("lijstkaarten");
+
+  if(!mijnLijstjes.length){
+    vak.innerHTML = `<div class="leeg">
+      <h3>Nog geen lijstjes</h3>
+      <p>Maak er een aan, of doe mee met een code die je hebt gekregen.</p>
+    </div>`;
+    return;
+  }
+
+  // eerst tekenen met wat we lokaal weten, dan bijwerken vanuit de database
+  tekenKaarten({});
+  const codes = mijnLijstjes.map(l => l.code);
+  try{
+    const [namen, tellingen] = await Promise.all([db.namen(codes), db.tellingen(codes)]);
+    namen.forEach(n => {
+      const l = mijnLijstjes.find(x => x.code === n.code);
+      if(l){ l.naam = n.naam; l.soort = SOORTEN[n.soort] ? n.soort : "Vrij"; }
+    });
+    bewaarLijstjes();
+    tekenKaarten(tellingen);
+    meld("overzicht-melding", "");
+  }catch(e){
+    meld("overzicht-melding", "Kon de lijstjes niet bijwerken. " + uitlegFout(e), "fout");
+  }
+}
+
+function tekenKaarten(tellingen){
+  const vak = document.getElementById("lijstkaarten");
+  vak.innerHTML = mijnLijstjes.map(l => {
+    const t = tellingen[l.code];
+    const open = t ? t.open : null;
+    const af   = t ? t.af   : 0;
+    const totaal = t ? t.open + t.af : 0;
+    const pct = totaal ? Math.round(af / totaal * 100) : 0;
+
+    let regel;
+    if(open === null)      regel = l.soort;
+    else if(totaal === 0)  regel = `${l.soort}, nog leeg`;
+    else if(open === 0)    regel = `${l.soort}, alles afgevinkt`;
+    else if(open === 1)    regel = `${l.soort}, nog 1 ding te doen`;
+    else                   regel = `${l.soort}, nog ${open} dingen te doen`;
+
+    return `<div class="lijstkaart" style="--tint:${tintVan(l.soort + l.code)}">
+      <div class="kaartband"></div>
+      <button class="kaartbinnen" data-open="${esc(l.code)}"
+              style="background:none;border:none;font:inherit;cursor:pointer;text-align:left;">
+        <div class="kaartnaam">${esc(l.naam)}</div>
+        <div class="kaartregel">${esc(regel)}</div>
+        ${totaal ? `<div class="balkje"><span style="width:${pct}%"></span></div>` : ""}
+      </button>
+      <button class="kaartweg" data-weg="${esc(l.code)}" title="Van mijn overzicht halen">&times;</button>
+    </div>`;
+  }).join("");
+
+  vak.querySelectorAll("[data-open]").forEach(b =>
+    b.addEventListener("click", () => openLijst(b.dataset.open)));
+  vak.querySelectorAll("[data-weg]").forEach(b =>
+    b.addEventListener("click", () => haalVanOverzicht(b.dataset.weg)));
+}
+
+function haalVanOverzicht(code){
+  const l = mijnLijstjes.find(x => x.code === code);
+  const naam = l ? l.naam : code;
+  if(!confirm(`"${naam}" van je overzicht halen?\n\nHet lijstje zelf blijft bestaan — met de code ${code} kun je er altijd weer bij.`)) return;
+  mijnLijstjes = mijnLijstjes.filter(x => x.code !== code);
+  bewaarLijstjes();
+  toonOverzicht();
+}
+
+/* =====================================================================
+   EEN LIJSTJE
+   ===================================================================== */
+async function openLijst(code){
+  code = code.trim().toUpperCase();
+  const bekend = mijnLijstjes.find(l => l.code === code);
+  actief = bekend ? {...bekend} : {code, naam: code, soort: "Vrij"};
+
+  toonScherm("lijst");
+  tekenLijstKop();
+  items = [];
+  document.getElementById("items").innerHTML = "";
+  meld("lijst-melding", "");
+
+  try{
+    const info = await db.lijstInfo(code);
+    if(info){
+      actief.naam  = info.naam;
+      actief.soort = SOORTEN[info.soort] ? info.soort : "Vrij";
+      onthoudLijstje(code, actief.naam, actief.soort);
+    }else if(!bekend){
+      meld("lijst-melding",
+        `Er bestaat nog geen lijstje met de code <strong>${esc(code)}</strong>. Controleer de code, of maak een nieuw lijstje aan.`,
+        "fout");
+    }
+  }catch(e){
+    meld("lijst-melding", "Kon het lijstje niet laden. " + uitlegFout(e), "fout");
+  }
+
+  tekenLijstKop();
+  await ververs();
+  startPollen();
+}
+
+function tekenLijstKop(){
+  document.getElementById("lijst-titel").textContent = actief.naam;
+  document.getElementById("lijst-code").textContent  = actief.code;
+  const s = document.getElementById("lijst-soort");
+  s.textContent = actief.soort;
+  s.style.setProperty("--tint", tintVan(actief.soort + actief.code));
+  document.title = actief.naam + " — Samen";
+}
+
 function categorieVolgorde(){
-  const vast = SOORTEN[lijstSoort] || [];
-  const inGebruik = [...new Set(items.map(i => i.categorie))];
-  const eigen = inGebruik
+  const vast = SOORTEN[actief.soort] || [];
+  const gebruikt = [...new Set(items.map(i => i.categorie))];
+  const eigen = gebruikt
     .filter(c => !vast.includes(c) && c !== "Overig")
     .sort((a,b) => a.localeCompare(b,"nl"));
   return [...vast, ...eigen, "Overig"];
 }
 
-function vulCategorieSuggesties(){
-  const lijst = document.getElementById("cat-suggesties");
-  const vast = SOORTEN[lijstSoort] || [];
-  const inGebruik = [...new Set(items.map(i => i.categorie))];
-  const alles = [...new Set([...vast, ...inGebruik, "Overig"])];
-  lijst.innerHTML = alles.map(c => `<option value="${esc(c)}"></option>`).join("");
+function vulCategorieTips(){
+  const vast = SOORTEN[actief.soort] || [];
+  const gebruikt = [...new Set(items.map(i => i.categorie))];
+  const alles = [...new Set([...vast, ...gebruikt, "Overig"])];
+  document.getElementById("cat-tips").innerHTML =
+    alles.map(c => `<option value="${esc(c)}"></option>`).join("");
 }
 
-/* ---------- soortkiezer opbouwen ---------- */
-(function bouwSoortkiezer(){
-  const vak = document.getElementById("soortkiezer");
-  vak.innerHTML = Object.keys(SOORTEN).map((s,i) =>
-    `<button type="button" class="soortknop ${i===0?"aan":""}" data-soort="${esc(s)}">${esc(s)}</button>`
-  ).join("");
-  vak.querySelectorAll(".soortknop").forEach(b => {
-    b.addEventListener("click", () => {
-      vak.querySelectorAll(".soortknop").forEach(x => x.classList.remove("aan"));
-      b.classList.add("aan");
-      gekozenSoort = b.dataset.soort;
-    });
-  });
-})();
+const VINKJE = `<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.2"
+  stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5L6.2 12 13 4.5"/></svg>`;
 
-/* ---------- lijst tonen ---------- */
-function toonLijst(){
-  const vak = document.getElementById("lijst");
+function tekenItems(){
+  const vak = document.getElementById("items");
   const open = items.filter(i => !i.af).length;
-  const gedaan = items.filter(i => i.af).length;
-  document.getElementById("teller").textContent =
-    items.length === 0 ? "Nog niks op de lijst" : `${open} te doen · ${gedaan} gedaan`;
+  const af   = items.filter(i =>  i.af).length;
 
-  vulCategorieSuggesties();
+  document.getElementById("teller").textContent =
+    items.length === 0 ? "" :
+    open === 0 ? `Alles afgevinkt (${af})` : `${open} te doen, ${af} gedaan`;
+
+  vulCategorieTips();
 
   if(items.length === 0){
     vak.innerHTML = `<div class="leeg">
-      <div class="leeg-kop">Leeg lijstje</div>
-      <div class="leeg-tekst">Zet hieronder het eerste ding erbij.<br>
-      Deel de link of de code <b>${esc(lijstCode)}</b> zodat iemand kan meedoen.</div></div>`;
+      <h3>Nog niks op dit lijstje</h3>
+      <p>Zet hieronder het eerste ding erbij.</p>
+    </div>`;
     return;
   }
 
@@ -419,21 +746,22 @@ function toonLijst(){
     groep.sort((a,b) => (a.af === b.af)
       ? String(a.toegevoegd_op).localeCompare(String(b.toegevoegd_op))
       : (a.af ? 1 : -1));
-    html += `<div class="categorie-kop">${esc(cat)}</div>`;
+    html += `<div class="groepkop" style="--tint:${tintVan(cat)}">
+      <span class="stip"></span>${esc(cat)}<span class="streep"></span></div>`;
     groep.forEach(i => {
       const meta = i.af
-        ? `van ${esc(i.door)} · <span class="af-door">afgevinkt door ${esc(i.af_door||"?")}</span>`
-        : `toegevoegd door ${esc(i.door)}`;
-      html += `<div class="item ${i.af?"af":""}">
-        <div class="aantaltag">${esc(i.aantal)}</div>
+        ? `${esc(i.door)} zette dit erbij, ${esc(i.af_door || "iemand")} vinkte het af`
+        : `${esc(i.door)} zette dit erbij`;
+      const aantal = i.aantal > 1 ? `<span class="aantal">${esc(i.aantal)}&times;</span> ` : "";
+      html += `<div class="item ${i.af ? "af" : ""}">
+        <button class="vink" data-vink="${esc(i.id)}"
+                aria-label="${i.af ? "Weer openzetten" : "Afvinken"}">${VINKJE}</button>
         <div class="itemtekst">
-          <div class="itemnaam">${esc(i.naam)}</div>
+          <div class="itemnaam">${aantal}${esc(i.naam)}</div>
           <div class="itemmeta">${meta}</div>
         </div>
-        <div class="itemknoppen">
-          <button class="vinkknop" data-vink="${esc(i.id)}">${i.af?"↺":"✓"}</button>
-          <button class="wegknop" data-weg="${esc(i.id)}">✕</button>
-        </div></div>`;
+        <button class="itemweg" data-weg="${esc(i.id)}" aria-label="Verwijderen">&times;</button>
+      </div>`;
     });
   });
   vak.innerHTML = html;
@@ -444,20 +772,25 @@ function toonLijst(){
     b.addEventListener("click", () => haalWeg(b.dataset.weg)));
 }
 
-/* ---------- acties ---------- */
+/* ---------------- acties ---------------- */
+function uitlegFout(e){
+  const m = String(e && e.message || e);
+  if(m.includes("401") || m.includes("403"))
+    return "De database weigert de sleutel. Controleer de instellingen bovenin index.html.";
+  if(m.includes("Failed to fetch"))
+    return "Geen verbinding met internet.";
+  return m;
+}
+
 async function metFoutafhandeling(fn){
   if(bezig) return;
   bezig = true;
   try{
     await fn();
     await ververs();
-    toonMelding("");
+    meld("lijst-melding", "");
   }catch(e){
-    const m = String(e.message);
-    const hint = (m.includes("401") || m.includes("403"))
-      ? "De database weigert de sleutel. Controleer de publishable key bovenin index.html."
-      : "Controleer je verbinding.";
-    toonMelding("Dat lukte niet: " + m + ". " + hint, "fout");
+    meld("lijst-melding", "Dat lukte niet. " + uitlegFout(e), "fout");
   }finally{
     bezig = false;
   }
@@ -468,15 +801,14 @@ async function voegToe(){
   const naam = naamVeld.value.trim();
   if(!naam) return;
   const aantal = Math.max(1, parseInt(document.getElementById("nieuw-aantal").value) || 1);
-  const catVeld = document.getElementById("nieuw-cat");
-  const categorie = catVeld.value.trim() || "Overig";
+  const categorie = document.getElementById("nieuw-cat").value.trim() || "Overig";
 
   naamVeld.value = "";
   document.getElementById("nieuw-aantal").value = 1;
   naamVeld.focus();
 
   await metFoutafhandeling(() => db.voegToe({
-    lijst_code: lijstCode, naam, aantal, categorie,
+    lijst_code: actief.code, naam, aantal, categorie,
     door: mijnNaam, af: false, af_door: null,
   }));
 }
@@ -493,92 +825,130 @@ async function haalWeg(id){
   await metFoutafhandeling(() => db.verwijder(id));
 }
 
-/* ---------- verversen ---------- */
+/* ---------------- bijhouden wat de ander doet ---------------- */
 async function ververs(){
+  if(!actief) return;
   try{
-    const nieuw = await db.haalItems(lijstCode);
+    const nieuw = await db.items(actief.code);
     if(JSON.stringify(nieuw) !== JSON.stringify(items)){
       items = nieuw;
-      toonLijst();
+      tekenItems();
     }
-    document.getElementById("punt").classList.remove("fout");
     document.getElementById("ververst").textContent =
-      "bij " + new Date().toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"});
+      "bijgewerkt " + new Date().toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"});
   }catch(e){
-    document.getElementById("punt").classList.add("fout");
     document.getElementById("ververst").textContent = "geen verbinding";
   }
 }
-
-/* ---------- opstarten ---------- */
-function onthoudMij(){
-  try{
-    localStorage.setItem("lijstjes-mij",
-      JSON.stringify({naam: mijnNaam, code: lijstCode}));
-  }catch(e){}
-}
-
-async function start(){
-  onthoudMij();
-
-  // lijstinfo ophalen; bestaat hij nog niet, dan tonen we de code als naam
-  try{
-    const info = await db.haalLijstInfo(lijstCode);
-    if(info){
-      lijstNaam  = info.naam;
-      lijstSoort = SOORTEN[info.soort] ? info.soort : "Vrij";
-    }else{
-      lijstNaam = lijstCode; lijstSoort = "Vrij";
-    }
-  }catch(e){
-    lijstNaam = lijstCode; lijstSoort = "Vrij";
-  }
-
-  document.getElementById("setup").style.display = "none";
-  document.getElementById("app").style.display = "block";
-  document.getElementById("toevoegbalk").style.display = "block";
-  document.getElementById("codebalk").style.display = "flex";
-  document.getElementById("lijstnaam").textContent = lijstNaam;
-  document.getElementById("lijstcode").textContent = lijstCode;
-  document.getElementById("soortchip").textContent = lijstSoort;
-  document.getElementById("mijn-naam").textContent = mijnNaam;
-  document.title = lijstNaam;
-
-  await ververs();
-  if(pollTimer) clearInterval(pollTimer);
+function startPollen(){
+  stopPollen();
   pollTimer = setInterval(ververs, 4000);
 }
+function stopPollen(){
+  if(pollTimer){ clearInterval(pollTimer); pollTimer = null; }
+}
 
-document.getElementById("nieuwe-lijst-knop").addEventListener("click", async () => {
-  const naam = document.getElementById("setup-naam").value.trim();
-  const lnaam = document.getElementById("setup-lijstnaam").value.trim();
-  if(!naam){ setupMelding("Vul eerst je naam in.","fout"); return; }
-  if(!INGESTELD){ setupMelding("De app is nog niet gekoppeld aan een database. Vul bovenin de code je Supabase-gegevens in.","fout"); return; }
+/* =====================================================================
+   KNOPPEN
+   ===================================================================== */
+document.getElementById("naam-opslaan").addEventListener("click", () => {
+  const n = document.getElementById("naam-invoer").value.trim();
+  if(!n){ meld("naam-melding", "Vul je naam in om verder te gaan.", "fout"); return; }
+  mijnNaam = n;
+  schrijf("samen-naam", n);
+  meld("naam-melding", "");
+  toonOverzicht();
+});
+document.getElementById("naam-invoer").addEventListener("keydown", e => {
+  if(e.key === "Enter") document.getElementById("naam-opslaan").click();
+});
+
+document.getElementById("naam-wijzig").addEventListener("click", () => {
+  document.getElementById("naam-invoer").value = mijnNaam;
+  toonScherm("naam");
+});
+
+document.getElementById("terug-knop").addEventListener("click", toonOverzicht);
+
+/* --- nieuw lijstje --- */
+(function bouwSoortkiezer(){
+  const vak = document.getElementById("nl-soorten");
+  vak.innerHTML = Object.keys(SOORTEN).map((s,i) =>
+    `<button type="button" class="soortknop ${i===0?"aan":""}" data-soort="${esc(s)}">${esc(s)}</button>`
+  ).join("");
+  vak.querySelectorAll(".soortknop").forEach(b => {
+    b.addEventListener("click", () => {
+      vak.querySelectorAll(".soortknop").forEach(x => x.classList.remove("aan"));
+      b.classList.add("aan");
+      gekozenSoort = b.dataset.soort;
+    });
+  });
+})();
+
+document.getElementById("open-nieuw").addEventListener("click", () => {
+  meld("nieuw-melding", "");
+  document.getElementById("nl-naam").value = "";
+  sheet("sheet-nieuw", true);
+  document.getElementById("nl-naam").focus();
+});
+document.getElementById("open-meedoen").addEventListener("click", () => {
+  meld("mee-melding", "");
+  document.getElementById("mee-code").value = "";
+  sheet("sheet-meedoen", true);
+  document.getElementById("mee-code").focus();
+});
+document.querySelectorAll("[data-sluit]").forEach(b =>
+  b.addEventListener("click", () => sheet(b.dataset.sluit, false)));
+document.querySelectorAll(".sluier").forEach(s =>
+  s.addEventListener("click", e => { if(e.target === s) s.style.display = "none"; }));
+
+document.getElementById("nl-maak").addEventListener("click", async () => {
+  if(!INGESTELD){
+    meld("nieuw-melding", "De app is nog niet aan een database gekoppeld.", "fout");
+    return;
+  }
+  const naam = document.getElementById("nl-naam").value.trim() || gekozenSoort;
+  const code = maakCode();
+  const knop = document.getElementById("nl-maak");
+  knop.disabled = true;
   try{
-    mijnNaam = naam;
-    lijstCode = maakCode();
-    await db.maakLijst(lijstCode, lnaam || gekozenSoort, gekozenSoort);
-    start();
+    await db.maakLijst(code, naam, gekozenSoort);
+    onthoudLijstje(code, naam, gekozenSoort);
+    sheet("sheet-nieuw", false);
+    openLijst(code);
   }catch(e){
-    setupMelding("Het lijstje kon niet worden aangemaakt: " + e.message, "fout");
+    meld("nieuw-melding", "Het lijstje kon niet worden aangemaakt. " + uitlegFout(e), "fout");
+  }finally{
+    knop.disabled = false;
   }
 });
 
-document.getElementById("meedoen-knop").addEventListener("click", async () => {
-  const naam = document.getElementById("setup-naam").value.trim();
-  const code = document.getElementById("setup-code").value.trim().toUpperCase();
-  if(!naam){ setupMelding("Vul eerst je naam in.","fout"); return; }
-  if(!code){ setupMelding("Vul de lijstcode in die je hebt gekregen.","fout"); return; }
-  if(!INGESTELD){ setupMelding("De app is nog niet gekoppeld aan een database.","fout"); return; }
+document.getElementById("mee-doe").addEventListener("click", async () => {
+  const code = document.getElementById("mee-code").value.trim().toUpperCase();
+  if(!code){ meld("mee-melding", "Vul de code in die je hebt gekregen.", "fout"); return; }
+  if(!INGESTELD){ meld("mee-melding", "De app is nog niet aan een database gekoppeld.", "fout"); return; }
+  const knop = document.getElementById("mee-doe");
+  knop.disabled = true;
   try{
-    mijnNaam = naam;
-    lijstCode = code;
-    start();
+    const info = await db.lijstInfo(code);
+    if(!info){
+      meld("mee-melding", `Geen lijstje gevonden met de code ${esc(code)}.`, "fout");
+      return;
+    }
+    onthoudLijstje(code, info.naam, SOORTEN[info.soort] ? info.soort : "Vrij");
+    sheet("sheet-meedoen", false);
+    openLijst(code);
   }catch(e){
-    setupMelding("Meedoen lukte niet: " + e.message, "fout");
+    meld("mee-melding", "Dat lukte niet. " + uitlegFout(e), "fout");
+  }finally{
+    knop.disabled = false;
   }
 });
+document.getElementById("mee-code").addEventListener("keydown", e => {
+  if(e.key === "Enter") document.getElementById("mee-doe").click();
+});
 
+/* --- items --- */
 document.getElementById("toevoeg-knop").addEventListener("click", voegToe);
 document.getElementById("nieuw-naam").addEventListener("keydown", e => {
   if(e.key === "Enter") voegToe();
@@ -587,68 +957,73 @@ document.getElementById("nieuw-cat").addEventListener("keydown", e => {
   if(e.key === "Enter") voegToe();
 });
 
+/* --- uitnodigen --- */
 document.getElementById("deel-knop").addEventListener("click", async () => {
   const knop = document.getElementById("deel-knop");
-  const link = deelLink();
+  const u = new URL(window.location.href);
+  u.searchParams.set("lijst", actief.code);
+  u.hash = "";
+  const link = u.toString();
   try{
     if(navigator.share){
-      await navigator.share({title:lijstNaam, text:"Doe mee met het lijstje:", url:link});
+      await navigator.share({title: actief.naam, text:"Doe mee met dit lijstje:", url:link});
       return;
     }
     await navigator.clipboard.writeText(link);
-    knop.textContent = "Gekopieerd";
-    setTimeout(() => knop.textContent = "Deel link", 1800);
+    knop.textContent = "Link gekopieerd";
+    setTimeout(() => knop.textContent = "Uitnodigen", 1800);
   }catch(e){
-    knop.textContent = lijstCode;
+    knop.textContent = actief.code;
+    setTimeout(() => knop.textContent = "Uitnodigen", 2500);
   }
 });
 
-/* ---------- eerste keer laden ---------- */
-(function init(){
+/* =====================================================================
+   OPSTARTEN
+   ===================================================================== */
+(function start(){
+  mijnNaam = lees("samen-naam", "") || "";
+  mijnLijstjes = lees("samen-lijstjes", []) || [];
+
+  // Meeverhuizen vanaf de eerste versie van de app
+  const oud = lees("lijstjes-mij", null);
+  if(oud && oud.naam){
+    if(!mijnNaam) mijnNaam = oud.naam;
+    if(oud.code && !mijnLijstjes.some(l => l.code === oud.code)){
+      mijnLijstjes.push({code: oud.code, naam: oud.code, soort: "Vrij"});
+    }
+    schrijf("samen-naam", mijnNaam);
+    bewaarLijstjes();
+    try{ localStorage.removeItem("lijstjes-mij"); }catch(e){}
+  }
+
   if(!INGESTELD){
-    document.getElementById("config-waarschuwing").innerHTML =
-      `<div class="melding fout" style="margin-bottom:20px;">
-       Nog niet gekoppeld aan een database. Zet bovenin dit bestand je
-       Supabase Project URL en anon key neer, anders kan het lijstje niet
-       gedeeld worden.</div>`;
+    meld("naam-melding",
+      "Deze app is nog niet aan een database gekoppeld. Zet bovenin index.html de Supabase-gegevens neer.",
+      "fout");
   }
 
   const uitLink = new URLSearchParams(window.location.search).get("lijst");
-  let opgeslagen = null;
-  try{
-    const ruw = localStorage.getItem("lijstjes-mij");
-    if(ruw) opgeslagen = JSON.parse(ruw);
-  }catch(e){}
 
-  if(uitLink){
-    document.getElementById("setup-code").value = uitLink.toUpperCase();
-    if(opgeslagen?.naam && INGESTELD){
-      mijnNaam = opgeslagen.naam;
-      lijstCode = uitLink.toUpperCase();
-      start();
-      return;
-    }
-    if(opgeslagen?.naam) document.getElementById("setup-naam").value = opgeslagen.naam;
-    setupMelding("Je bent uitgenodigd voor lijst <b>" + esc(uitLink.toUpperCase()) +
-                 "</b>. Vul je naam in en klik op Meedoen.","info");
+  if(!mijnNaam){
+    if(uitLink) document.getElementById("naam-invoer").placeholder = "Je naam";
+    toonScherm("naam");
     return;
   }
 
-  if(opgeslagen?.naam && opgeslagen?.code && INGESTELD){
-    mijnNaam = opgeslagen.naam;
-    lijstCode = opgeslagen.code;
-    start();
-  }else if(opgeslagen?.naam){
-    document.getElementById("setup-naam").value = opgeslagen.naam;
+  if(uitLink){
+    onthoudLijstje(uitLink.toUpperCase(), null, null);
+    openLijst(uitLink);
+    return;
   }
+
+  toonOverzicht();
 })();
 
-/* ---------- app-gedrag (PWA) ---------- */
+/* App-gedrag (PWA) */
 if("serviceWorker" in navigator){
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js").catch(() => {
-      /* geen probleem: de app werkt ook zonder */
-    });
+    navigator.serviceWorker.register("sw.js").catch(() => {});
   });
 }
 </script>

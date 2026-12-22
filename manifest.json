@@ -1,13 +1,13 @@
 {
   "name": "Samen — gedeelde lijstjes",
   "short_name": "Samen",
-  "description": "Deel een lijstje met iemand anders: boodschappen, tuincentrum, klussen of wat je maar wilt.",
+  "description": "Houd samen met iemand anders een lijstje bij: boodschappen, tuincentrum, klussen of wat je maar wilt.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#EDF0EA",
-  "theme_color": "#161D18",
+  "background_color": "#FCFBF8",
+  "theme_color": "#FCFBF8",
   "lang": "nl",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
