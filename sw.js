@@ -12,7 +12,7 @@
    Versienummer ophogen als je de app wijzigt, anders blijven mensen
    de oude versie zien.                                                    */
 
-const CACHE_NAAM = "samen-v1";
+const CACHE_NAAM = "samen-v2";
 
 const APP_BESTANDEN = [
   "./",
